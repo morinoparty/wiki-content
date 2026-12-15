@@ -1,4 +1,6 @@
-# PR では build + dry-run だけ、main への push で wiki-content Worker に deploy する。
+# PR では build + dry-run だけ、main への push と main での手動実行で wiki-content Worker に deploy する。
+# Dependabot の PR を GITHUB_TOKEN でマージしても push のワークフローは起動しないため、
+# dependabot_auto_merge.yml はマージ後にこのワークフローを main で workflow_dispatch する。
 # index 群 (article.json, slug-index.json, categories.json, article/<uuid>/info.json) は
 # cf build が wrangler.config.ts の build.command (hagaki generate) で生成する。
 # 生成物は git にコミットしない — Workers Assets にだけ載る。
@@ -14,9 +16,9 @@ permissions:
   contents: read
 
 concurrency:
-  # 本番 deploy (main への push) は固定のグループで直列化する。
-  # PR / 手動実行は dry-run までなので ref ごとに分け、本番の待ち行列を押し出さない。
-  group: ${{ github.event_name == 'push' && 'deploy-production' || format('deploy-{0}', github.ref) }}
+  # 本番 deploy (main への push と main での手動実行) は固定のグループで直列化する。
+  # PR / main 以外での手動実行は dry-run までなので ref ごとに分け、本番の待ち行列を押し出さない。
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'deploy-production' || format('deploy-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
@@ -45,8 +47,8 @@ jobs:
 
       - run: pnpm exec cf deploy --prebuilt --mode production --dry-run
 
-      # main への push のときだけ本番 deploy する (PR と手動実行は dry-run まで)
-      - if: github.event_name == 'push'
+      # main への push と main での手動実行のときだけ本番 deploy する (PR は dry-run まで)
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: pnpm exec cf deploy --prebuilt --mode production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

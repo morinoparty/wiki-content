@@ -1,7 +1,7 @@
 # 推奨される書き方
 
 ## デプロイ・インフラ
-- デプロイは `.github/workflows/deploy.yml` が行います。pull request / 手動実行 (workflow_dispatch) では typecheck → `cf build` → `cf deploy --dry-run` まで (アップロードしない)、main への push で `cf deploy` により本番反映されます。
+- デプロイは `.github/workflows/deploy.yml` が行います。pull request / main 以外での手動実行 (workflow_dispatch) では typecheck → `cf build` → `cf deploy --dry-run` まで (アップロードしない)、main への push と main での手動実行で `cf deploy` により本番反映されます。Dependabot の PR は `.github/workflows/dependabot_auto_merge.yml` が Deploy の成功後に squash マージし (patch / minor のみ)、GITHUB_TOKEN のマージでは push のワークフローが起動しないため、マージ後に `deploy.yml` を main で `workflow_dispatch` して本番に deploy します。
 - main に入った変更はそのまま本番の Worker に反映されるので、ローカルでの `cf deploy` (dry-run 以外) は行わないでください。
 - checkout は `fetch-depth: 0` です。`info.json` の履歴マージに全履歴が必要なので、浅い clone に変えないでください。
 - `cloudflare.config.ts` には `accountId` を書かないでください。`CLOUDFLARE_ACCOUNT_ID` (`.env` / GitHub secrets) で渡します。
