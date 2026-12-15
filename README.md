@@ -150,7 +150,7 @@ pnpm exec cf dev    # hagaki generate → http://localhost:8787
 - pull request / main 以外での手動実行 (workflow_dispatch): typecheck → `cf build` → `cf deploy --dry-run` (アップロードしない)
 - main への push / main での手動実行: 上記に続けて `cf deploy` で本番反映
 
-Dependabot の PR は `.github/workflows/dependabot_auto_merge.yml` が Deploy の成功後に squash マージし (patch / minor のみ)、GITHUB_TOKEN のマージでは push のワークフローが起動しないため、マージ後に `deploy.yml` を main で `workflow_dispatch` して本番に deploy します。
+Dependabot の PR は `.github/workflows/dependabot_auto_merge.yml` が Deploy の成功後に squash マージし (patch / minor のみ)、GITHUB_TOKEN のマージでは push のワークフローが起動しないため、マージ後に `deploy.yml` を main で `workflow_dispatch` して本番に deploy します。`.github/workflows` を変える PR (GitHub Actions の更新など) は GITHUB_TOKEN ではマージできないため、手でマージします。
 
 checkout は `fetch-depth: 0` (info.json の履歴マージに全履歴が必要) です。
 
