@@ -15,12 +15,12 @@
         "typecheck": "cf workers types && tsc"
     },
     "dependencies": {
-        "@morinoparty/hagaki": "^0.4.1"
+        "@morinoparty/hagaki": "^0.6.0"
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
-        "cf": "1.1.0",
-        "typescript": "^7.0.2",
-        "wrangler": "^4.173.1"
+        "cf": "1.2.0",
+        "typescript": "^7.1.2",
+        "wrangler": "^4.176.0"
     }
 }
